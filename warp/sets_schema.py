@@ -522,7 +522,7 @@ def issue_url(violations: list[Violation], meta: dict | None = None) -> str:
                      f'`{violation.got}` | {violation.severity} |')
     if len(violations) > _MAX_ISSUE_ROWS:
         lines.append(f'| … | +{len(violations) - _MAX_ISSUE_ROWS} more | | | |')
-    lines += ['', 'Please attach `warp_system.log` — it holds the full list.']
+    lines += ['', 'Please attach `warp_detection.log` — it holds the full list.']
 
     body = '\n'.join(lines)
     while True:

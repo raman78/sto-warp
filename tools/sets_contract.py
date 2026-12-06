@@ -60,6 +60,7 @@ CONSUMERS = (
     'src.buildmanager:BuildManager.slot_equipment_item',
     'src.buildmanager:BuildManager.slot_trait_item',
     'src.buildmanager:BuildManager.update_boff_seat',
+    'src.buildmanager:BuildManager.align_space_frame',
     'src.exportwindow:ExportWindow.get_build_markdown',
     'src.textedit:add_equipment_tooltip_header',
 )

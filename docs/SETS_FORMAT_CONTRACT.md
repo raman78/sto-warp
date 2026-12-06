@@ -158,10 +158,16 @@ ImportResult ──► build_writer.build_from_result ──► build dict
                                    │
              ┌─────────────────────┼──────────────────────┐
              ▼                     ▼                      ▼
-     warp_system.log        report_to=[...]      WARP_STRICT_EXPORT=1
+   warp_detection.log       report_to=[...]      WARP_STRICT_EXPORT=1
      (WARN, one line)       (GUI badge +          → ValueError, no file
                              pre-filled issue)
 ```
+
+The warning goes to the detection channel, the one the WARP tab's
+Detection Logs show — not to `warp_system.log`, which holds sync and model
+updates. The pre-filled issue asks for `warp_detection.log` for that reason.
+Until v1.0.43 it asked for `warp_system.log`, and the logs reporters attached
+held no line from the export.
 
 ## Checks that run online
 
@@ -304,6 +310,36 @@ Seat specs are written whether or not the run saw a BOFF screen, because
 SETS never recomputes them on load. Universal seats default to Tactical
 (what SETS' own seat setup stores) and are promoted to the detected
 cluster's profession by `_write_abilities` when abilities are present.
+
+A session can hold a space and a ground BOFF screen at once, and the build
+file has a section for each, so every ability is routed to its section on
+its own (`build_writer._is_ground_boff`). The seat's marker decides: a ground
+seat carries the brown `[G]` marker — the same signal recognition uses to
+restrict that seat to ground abilities. A seat key with no marker code, or
+no seat key, falls back to the session's build type (`GROUND_BOFFS` or not).
+Before this the session type decided for every ability at once, and a ground
+screen in a space session sent its abilities to the space seats: lost when
+the space clusters filled them (GitHub #3), written into a free space seat
+when one was left (#5, #6 — `Ambush` and `Anesthizine Gas` in `space.boffs`).
+
+How many slots a seat holds is its cargo rank, with one exception SETS
+makes and the exporter mirrors (`build_writer._apply_sci_destroyer_seats`,
+after SETS `BuildManager.align_space_frame`). A ship whose `type` is
+`Science Destroyer` or `Science Destroyer Warbird` switches between a
+tactical and a science mode in game, and its Lieutenant Commander Tactical
+seat and Commander Science seat both show four slots. Cargo lists the
+Tactical seat at three, so without the rule a fourth ability recognised in
+that seat had nowhere to go. The rule changes how many slots a seat has,
+never its place in the order — SETS sorts the seats by their cargo rank
+first and upgrades afterwards, and the exporter does the same.
+
+An ability that still finds no free slot — more abilities than the seat
+holds, or two read into the same slot — is not written and not dropped
+silently: it is logged with its seat and listed in the export message
+(`WriteReport.boff_left_out`). The check is on the slot being occupied, not
+only on its index: an ability placed by its x position is clamped to the
+seat's last slot, and before the check that clamped ability overwrote the one
+already there.
 
 Ranks are not one-per-slot: `Cannons: Rapid Fire` unlocks I/II/III at
 Lieutenant / Lt. Commander / Commander, so a Lieutenant slot carries rank

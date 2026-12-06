@@ -806,6 +806,9 @@ class WarpWindow(QMainWindow):
         if report.unsettled_items:
             msg += (f'  ·  {report.unsettled_items} left out — equipment rows whose type '
                     f'is a guess or Unknown; settle them in Fast Correction')
+        if report.boff_left_out:
+            msg += (f'  ·  {len(report.boff_left_out)} BOFF abilities left out — no free '
+                    f'slot in their seat: {", ".join(report.boff_left_out)}')
         if violations:
             msg += f'  ·  ⚠ SETS schema: {len(violations)} warnings'
             self._offer_schema_issue(violations, report)

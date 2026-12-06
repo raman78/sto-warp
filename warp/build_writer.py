@@ -23,7 +23,7 @@ No Qt, no SETS imports — only `warp.data.cargo` + the result dataclass.
 from __future__ import annotations
 
 from collections import Counter
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from difflib import get_close_matches
 from typing import Iterable
 
@@ -145,6 +145,10 @@ class WriteReport:
     # Items in an equipment row whose type is a guess or Unknown — left out
     # of the build until the row is settled (WARP CORE / Fast Correction).
     unsettled_items:    int = 0
+    # Recognised BOFF abilities that had no free slot in their seat — more
+    # abilities than the seat holds, or two read into the same slot. Each
+    # entry names the ability; the export message lists them.
+    boff_left_out:      list = field(default_factory=list)
 
 
 def build_from_result(result: ImportResult, cache=None) -> tuple[dict, WriteReport]:
@@ -170,13 +174,37 @@ def build_from_result(result: ImportResult, cache=None) -> tuple[dict, WriteRepo
         _redistribute_console_overflow(build, overflow, report)
 
     if boff_items:
-        is_ground = (result.build_type == 'GROUND_BOFFS')
-        _write_boffs(build, boff_items, ship_data, cache, is_ground, report)
+        session_ground = (result.build_type == 'GROUND_BOFFS')
+        ground = [ri for ri in boff_items if _is_ground_boff(ri, session_ground)]
+        space = [ri for ri in boff_items if not _is_ground_boff(ri, session_ground)]
+        if space:
+            _write_boffs(build, space, ship_data, cache, False, report)
+        if ground:
+            _write_boffs(build, ground, ship_data, cache, True, report)
 
     _apply_elite_captain(build)
     _apply_alien_species(build)
 
     return build, report
+
+
+def _is_ground_boff(ri: RecognisedItem, session_ground: bool) -> bool:
+    """Which section of the build a BOFF ability belongs to.
+
+    A session can hold a space and a ground BOFF screen at once, and the
+    build file has a section for each, so the choice is made per ability
+    rather than once for the whole session. The seat's marker decides: a
+    ground seat carries the brown `[G]` marker, the same signal recognition
+    already uses to restrict that seat to ground abilities. An item whose
+    seat key carries no marker code (`Boff Seat L_483`, data from before
+    marker codes) or no seat key at all falls back to the session's build
+    type, which is what decided for every item before.
+    """
+    from warp.recognition.boff_keys import is_ground_seat, is_seat_keyed
+    for key in (getattr(ri, 'seat_key', '') or '', ri.slot or ''):
+        if is_seat_keyed(key) and '[' in key:
+            return is_ground_seat(key)
+    return session_ground
 
 
 def _apply_elite_captain(build: dict) -> None:
@@ -534,8 +562,38 @@ def _prepare_seats(build: dict, ship_data: dict | None, is_ground: bool):
     # storage index so the dict we emit matches what SETS expects.
     sorted_ix = sorted(enumerate(seats_visual), key=lambda p: p[1], reverse=True)
     visual_to_seat_id = {vis_i: seat_id for seat_id, (vis_i, _) in enumerate(sorted_ix)}
+    # Only after the order is fixed: the upgrade changes how many slots a
+    # seat holds, never where SETS puts it.
+    seats_visual = _apply_sci_destroyer_seats(seats_visual, ship_data)
     boffs_build = build['space']['boffs']
     return seats_visual, boffs_build, visual_to_seat_id
+
+
+def _apply_sci_destroyer_seats(seats: list, ship_data: dict) -> list:
+    """Give a Science Destroyer's switchable seats their fourth slot.
+
+    These ships change between a tactical and a science mode in game, and
+    the seat the mode favours becomes a Commander seat. Cargo lists the
+    seats at their base rank, so the Lieutenant Commander Tactical seat
+    reads as three slots while the game shows four abilities in it.
+
+    Mirrors SETS `BuildManager.align_space_frame` (fingerprinted in the
+    format contract): on a ship whose `type` names `Science Destroyer` or
+    `Science Destroyer Warbird`, a rank-3 Tactical seat and a rank-4
+    Science seat show four slots. Universal seats are left alone, as SETS
+    leaves them.
+    """
+    types = ship_data.get('type') or []
+    if isinstance(types, str):
+        types = [t.strip() for t in types.split(',')]
+    if not ('Science Destroyer' in types or 'Science Destroyer Warbird' in types):
+        return seats
+    out = []
+    for rank, profession, spec in seats:
+        if (rank == 3 and profession == 'Tactical') or (rank == 4 and profession == 'Science'):
+            rank = 4
+        out.append((rank, profession, spec))
+    return out
 
 
 def _cluster_boff_items(boff_items: list[RecognisedItem]) -> list[list[RecognisedItem]]:
@@ -803,14 +861,23 @@ def _write_abilities(build: dict, assigned: dict[int, int], cluster_info: list,
             slot_indices = _slot_indices_from_x(cluster_items, rank)
 
         for ri, slot_idx in zip(cluster_items, slot_indices):
-            if slot_idx >= rank or ri.name in VIRTUAL_ITEM_NAMES:
+            if ri.name in VIRTUAL_ITEM_NAMES:
                 continue
             if ri.name not in all_boff_cache:
+                continue
+            # A recognised ability with no free slot is reported, never
+            # dropped or written over another one in silence.
+            if slot_idx >= rank or boffs_build[seat_id][slot_idx]:
+                report.boff_left_out.append(ri.name)
+                log.warning(
+                    f'build_writer: BOFF ability {ri.name!r} left out — seat '
+                    f'{seat_id} ({profession} {spec}, {rank} slots) has no free '
+                    f'slot {slot_idx}')
                 continue
             boffs_build[seat_id][slot_idx] = {'item': ri.name}
             written += 1
 
-    report.n_boff_abilities = written
+    report.n_boff_abilities += written
     log.info(f'build_writer: wrote {written} BOFF abilities')
 
 

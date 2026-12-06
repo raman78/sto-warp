@@ -142,7 +142,7 @@ def write_sets_build(sets_build, path, cache=None, report_to: list | None = None
     """Serialise `sets_build` to `path`, checking it against the contract.
 
     Violations never block the write — a user who exported a build gets
-    the file. They land in `warp_system.log` and, when `report_to` is
+    the file. They land in `warp_detection.log` and, when `report_to` is
     given, in that list so a caller (the GUI) can offer a pre-filled
     issue. `WARP_STRICT_EXPORT=1` turns errors fatal instead; CI sets it
     so a schema regression fails the test run.

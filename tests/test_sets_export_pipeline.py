@@ -211,3 +211,84 @@ def test_a_stated_species_is_not_overwritten(offline_cache):
     _apply_alien_species(build)
 
     assert build['captain']['species'] == 'Vulcan'
+
+
+# ── BOFF seats: how many slots each one holds ─────────────────────────
+# Seat keys and boxes as WARP recognised the reporter's screenshot in
+# GitHub issue #3 (Lo'laH Intel Dyson Science Destroyer, T6-X2).
+
+_SCI_DESTROYER = "Lo'laH Intel Dyson Science Destroyer"
+
+
+def _seat(seat_key: str, slot: str, names: list[str], x0: int, y: int) -> list[RecognisedItem]:
+    return [RecognisedItem(slot=slot, slot_index=i, name=name, confidence=1.0,
+                           bbox=(x0 + 31 * i, y, 29, 38), seat_key=seat_key)
+            for i, name in enumerate(names)]
+
+
+def _space_boffs(build: dict) -> list[list[str]]:
+    return [[a['item'] if isinstance(a, dict) else '' for a in seat]
+            for seat in build['space']['boffs']]
+
+
+def test_a_science_destroyer_tactical_seat_holds_four_abilities(offline_cache):
+    """SETS gives a Science Destroyer's Lt. Commander Tactical seat four
+    slots (`BuildManager.align_space_frame`); cargo lists it at three.
+    All four recognised abilities must land, each in its own slot."""
+    tactical = ['Tactical Team', 'Focused Assault', 'Beams: Fire at Will', 'Attack Pattern Beta']
+    result = ImportResult(build_type='BOFFS', ship_type=_SCI_DESTROYER, ship_tier='T6-X2',
+                          items=_seat('Boff Seat L[T]_146', 'Boff Tactical', tactical, 44, 103))
+
+    build, report = build_from_result(result, cache=offline_cache)
+
+    assert tactical in _space_boffs(build)
+    assert report.boff_left_out == []
+
+
+def test_an_ability_with_no_free_slot_is_reported_not_written_over_another(offline_cache):
+    """The Lieutenant Engineering seat holds two. A third recognised
+    ability is named in the report, and the second keeps its slot."""
+    names = ['Emergency Power to Weapons', 'Engineering Team', 'Emergency Power to Shields']
+    result = ImportResult(build_type='BOFFS', ship_type=_SCI_DESTROYER, ship_tier='T6-X2',
+                          items=_seat('Boff Seat R[E]_146', 'Boff Engineering', names, 220, 103))
+
+    build, report = build_from_result(result, cache=offline_cache)
+
+    assert ['Emergency Power to Weapons', 'Engineering Team', '', ''] in _space_boffs(build)
+    assert report.boff_left_out == ['Emergency Power to Shields']
+
+
+def _ground_boffs(build: dict) -> list[list[str]]:
+    return [[a['item'] if isinstance(a, dict) else '' for a in seat]
+            for seat in build['ground']['boffs']]
+
+
+def test_a_session_with_space_and_ground_boff_screens_fills_both_sections(offline_cache):
+    """GitHub #3/#5/#6: a ground BOFF screen in a space session. Ground
+    abilities go to `ground.boffs` by their seat's `[G]` marker — never into
+    a space seat, and not lost. The two screens' boxes overlap on purpose:
+    they are separate screenshots at the same scale."""
+    tactical = ['Tactical Team', 'Focused Assault', 'Beams: Fire at Will', 'Attack Pattern Beta']
+    away_team = ['Photon Grenade', 'Target Optics', 'Battle Strategies', 'Ambush']
+    result = ImportResult(build_type='SPACE', ship_type=_SCI_DESTROYER, ship_tier='T6-X2',
+                          items=_seat('Boff Seat L[T]_146', 'Boff Tactical', tactical, 44, 103)
+                                + _seat('Boff Seat L[G]_148', 'Boff Ground', away_team, 44, 105))
+
+    build, report = build_from_result(result, cache=offline_cache)
+
+    assert tactical in _space_boffs(build)
+    assert away_team in _ground_boffs(build)
+    assert not any('Ambush' in seat for seat in _space_boffs(build))
+    assert report.n_boff_abilities == 8
+
+
+def test_a_seat_key_without_a_marker_code_follows_the_session(offline_cache):
+    """`Boff Seat L_483` predates marker codes and says nothing about the
+    environment, so a ground session still decides, as it always did."""
+    away_team = ['Photon Grenade', 'Target Optics', 'Battle Strategies', 'Ambush']
+    result = ImportResult(build_type='GROUND_BOFFS',
+                          items=_seat('Boff Seat L_148', 'Boff Ground', away_team, 44, 105))
+
+    build, _ = build_from_result(result, cache=offline_cache)
+
+    assert away_team in _ground_boffs(build)

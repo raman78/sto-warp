@@ -171,6 +171,7 @@
     "src.buildmanager:BuildManager.slot_equipment_item": "2aefc97aca87140cbacba1e0faabba0382457fe30e8a4a85cd4ebaa2c0cc6319",
     "src.buildmanager:BuildManager.slot_trait_item": "503b56ef0f2c1b0491ac21e4cf1216b31ef0c957fe2af1c0fad4e75db43d2d65",
     "src.buildmanager:BuildManager.update_boff_seat": "7a27e50ba4a98caa98a28a5d3f833b4faf762e8c75f14c4409a7dc28cf6b54c2",
+    "src.buildmanager:BuildManager.align_space_frame": "cfb26567f1949a0e37ab466a2f4c3b68504e2d6453f20dfa0043a0d29a8fc72a",
     "src.exportwindow:ExportWindow.get_build_markdown": "f1c6e962573953633fc6ccd6c7ff423a61e10cca5014cf4090d04bb19a4f89b4",
     "src.textedit:add_equipment_tooltip_header": "efe450efd1a2ba59734016625febd4b5f0bfa6751106157cf8cff93594beb2c2"
   }

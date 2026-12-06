@@ -488,6 +488,20 @@ equipment rows whose type is a guess or Unknown"*. Open the screenshot in
 Fast Correction Mode, settle those rows, and send the result back to export
 them.
 
+A bridge officer ability that has no free slot in its seat is not written
+either, and the summary names it — *"1 BOFF abilities left out — no free slot
+in their seat: Beams: Fire at Will"*. WARP gives each seat as many slots as
+SETS shows for that ship, so this means the screenshot shows more abilities
+in a seat than the ship's seat allows. Check that the screenshot belongs to
+the ship WARP recognised.
+
+Space and ground bridge officers are written to their own halves of the
+build. WARP tells them apart by the marker beside each seat — ground seats
+have a brown one — so a ground away-team screen that ended up in a space
+folder lands in the ground section instead of in the ship's seats. Keeping
+one build per folder is still the better habit: the rest of that ground
+build (kit, weapons, armour) is not in the folder.
+
 #### The file is checked before it is written
 
 SETS is quiet about builds it does not like: an item name it cannot place is
@@ -517,8 +531,9 @@ the list of problems, your WARP version and the ship. Nothing is sent until you
 press submit on that page, and the report contains item names and version
 numbers only, never file paths or your user name.
 
-Tip: the same list also goes to the system log, so you can send it later even
-if you closed the notice.
+Tip: the same list also goes to the detection log (`warp_detection.log`, the
+WARP tab's **Detection Logs**), so you can send it later even if you closed the
+notice. Attach that file to the report — the system log does not carry it.
 
 #### When SETS cannot take an item that was recognised correctly
 
