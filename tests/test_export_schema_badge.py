@@ -116,3 +116,18 @@ def test_a_real_defect_alongside_one_still_offers_the_report(window, monkeypatch
     # Only the defect goes in the report; the upstream gap is not a bug.
     assert 'seat_profession' in opened_urls[0]
     assert 'listing-scrape' not in opened_urls[0]
+
+
+def test_a_ground_rank_below_cargo_is_explained_not_reported(window, monkeypatch,
+                                                            opened_urls):
+    """The wiki gives Photon Grenade a higher unlock rank than the game
+    enforces. Nothing WARP can fix, so no report button — the fake dialog
+    would press one if it were there."""
+    monkeypatch.setattr(ww, 'QMessageBox', _dialog_answering('Report'))
+    early = [sets_schema.Violation(
+        '/ground/boffs[0][0]', 'rank_below_cargo',
+        'Photon Grenade I unlocks at slot 1 per cargo', 'slot 0', 'warning')]
+
+    window._offer_schema_issue(early, _Report())
+
+    assert opened_urls == []

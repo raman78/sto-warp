@@ -568,6 +568,13 @@ people who maintain the wiki or SETS with real numbers behind it rather than
 one player's screenshot. The tally holds item names only — no screenshots and
 no build files — and is sent no more than once a day.
 
+The same notice, also without a report button, can say that a ground
+ability *sits lower than the wiki says it unlocks*. The game allows it — WARP
+read the slot from your screenshot — and the wiki's rank for that ability is
+what is out of date. Photon Grenade is the usual one. The build loads in SETS
+with the ability where you had it; only SETS' own picker would not offer it
+in that slot if you were choosing it by hand.
+
 #### Checking a build file yourself
 
 Any saved build file can be checked from a terminal, including one that SETS

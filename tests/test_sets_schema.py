@@ -175,6 +175,38 @@ def test_ability_at_a_rank_the_slot_never_offers_is_a_warning(clean_build, stub_
     assert rank_slot[0].severity == 'warning'
 
 
+@pytest.fixture
+def ground_cache(stub_cache):
+    """Photon Grenade as cargo has it: rank I at Lieutenant (slot 1)."""
+    stub_cache.boff_abilities['all']['Photon Grenade'] = {
+        'rank1rank': 'Lieutenant', 'rank2rank': '[[Kit#Standard_1|Kit Module]]'}
+    return stub_cache
+
+
+def test_a_ground_ability_below_its_cargo_rank_is_a_cargo_disagreement(clean_build,
+                                                                       ground_cache):
+    """GitHub #3: the game shows Photon Grenade I in the Ensign slot of a
+    ground seat. The slot is the icon's place on the screenshot, so cargo
+    is what disagrees — not a build WARP wrote wrong."""
+    clean_build['ground']['boffs'][0][0] = {'item': 'Photon Grenade', 'rank': 'I'}
+
+    rules = [v.rule for v in sets_schema.validate_sets_build(clean_build, ground_cache)]
+
+    assert rules == ['rank_below_cargo']
+    assert 'rank_below_cargo' in sets_schema.UPSTREAM_RULES
+
+
+def test_a_space_ability_below_its_cargo_rank_stays_a_warp_defect(clean_build,
+                                                                  ground_cache):
+    """In space the slot comes from matching seats to the ship, which WARP
+    can get wrong (#6: Gravity Well I in slot 1), so it is still reported."""
+    clean_build['space']['boffs'][0][0] = {'item': 'Photon Grenade', 'rank': 'I'}
+
+    rules = [v.rule for v in sets_schema.validate_sets_build(clean_build, ground_cache)]
+
+    assert rules == ['rank_slot']
+
+
 def test_rank_matching_the_slot_is_accepted(clean_build, stub_cache):
     clean_build['space']['boffs'][0][0] = {
         'item': 'Emergency Power to Weapons', 'rank': 'I'}

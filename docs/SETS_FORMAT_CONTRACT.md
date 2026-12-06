@@ -126,6 +126,7 @@ returns a list of `Violation(path, rule, expected, got, severity)`.
 | `unknown_item`, `unknown_trait`, `unknown_ability` | name exists in the matching cargo bucket | `remove_invalid_build_items` (`src/buildloader.py`) deletes it without a message |
 | `not_in_sets` | the cargo row backing the name is not one SETS can read | SETS drops the entry — see below |
 | `rank_slot` | Roman rank matches the seat rank cargo says it unlocks at (`rank<N>rank`) | ability is rendered at a slot the game never offers it in |
+| `rank_below_cargo` | ground only: an ability stands in a lower slot than cargo says its rank unlocks at | nothing — SETS loads it in place; its picker just would not offer it there. Cargo is wrong, not the build (see below) |
 | `field_type`, `node_type` | captain fields and skill nodes have the right primitive types | wrong widget state on load |
 | `faction` | `captain.faction` is one SETS knows | `faction_combo_callback` indexes `SPECIES[faction]` outright (`src/buildmanager.py`) — an unknown name raises while the build loads |
 | `species` | `captain.species` is offered by that faction, and a faction is set at all | the species dropdown is filled from the faction and `load_build` sets it with `setCurrentText`; a species the list does not hold is ignored in silence |
@@ -199,7 +200,9 @@ files SETS itself wrote.
 
 ## Items SETS cannot know
 
-`not_in_sets` is the one rule that reports something no change here can fix.
+`not_in_sets` and `rank_below_cargo` are the two rules that report something no
+change here can fix (`sets_schema.UPSTREAM_RULES`). `rank_below_cargo` is
+described at the end of this section; the rest of it is about `not_in_sets`.
 Elite Fleet and Colony Security ground weapons are listed on a wiki page and
 stored in no cargo table, so WARP reaches them through the harvested overlay
 (`cargo.OVERLAY_FILES`) while SETS — reading the same tables that omit them —
@@ -295,6 +298,31 @@ an install that is gone, and `admin_sets_gaps_report` stops counting it —
 otherwise uninstalled copies would keep voting on the one number this exists
 to produce. Nothing is deleted, so an install that comes back is counted again
 on its next push, and `--stale-after 0` shows the unfiltered total.
+
+### Ground abilities the game allows lower than cargo says
+
+A ground seat's slot is the icon's position on the screenshot — nothing is
+matched or reordered on the way to the file — so a ground ability standing
+below its cargo unlock rank is where the game put it. Cargo states a higher
+rank than the game enforces, and the validator reports `rank_below_cargo`
+instead of `rank_slot`. `WarpWindow._offer_schema_issue` explains it and offers
+no report button, like `not_in_sets`.
+
+Measured 2026-12-06 over the maintainer's confirmed annotations: 76 ground
+abilities in 20 complete `[G]` seats, 37 at their cargo unlock slot, 33 above
+it, and 6 below — all three names Lieutenant in cargo and seen in the Ensign
+slot: Photon Grenade (4 screenshots, plus the one in GitHub #3), Draw Fire and
+Sweeping Strikes. The fix is a wiki correction, not a local override.
+
+SETS loads such a build intact: `remove_invalid_build_items` removes an
+ability only when its name is unknown, and `load_boff_stations` reads
+`boff_abilities['all'][item][rank]`, which the cargo row supplies. Only SETS'
+own picker, which lists abilities per slot from the same cargo rank, would not
+offer the ability there.
+
+Space keeps `rank_slot` for the same position. There the slot depends on WARP
+matching recognised seats to the ship's layout, which can go wrong — GitHub
+#6's `Gravity Well I` in slot 1 was WARP's error — so it stays reportable.
 
 ## Seat specs and ability ranks
 

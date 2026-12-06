@@ -30,6 +30,11 @@ SETS does with a file, and adding the overlay quietly made it predict
 wrong: a build carrying such a weapon came back `clean` and still lost the
 weapon. Callers should say so rather than dress it up as a WARP defect.
 
+`rank_below_cargo` is the second such rule: a ground ability standing in a
+lower slot than the rank cargo says it unlocks at. The slot comes straight
+from the screenshot, so the game allowed it and cargo is what is wrong.
+Both are listed in `UPSTREAM_RULES`.
+
 Deliberately dependency-free: no `warp.debug`, no cargo import at module
 level, so `tools/` and tests can import it cheaply. Logging is the
 caller's job (see `warp.sets_export`).
@@ -48,6 +53,11 @@ ISSUE_BASE_URL = 'https://github.com/raman78/sto-warp/issues/new'
 # GitHub rejects issue URLs beyond roughly 8 kB; stay well under it.
 _MAX_URL_LEN = 6000
 _MAX_ISSUE_ROWS = 15
+
+# Rules that describe a disagreement between the game and the data SETS and
+# WARP both read — not a build WARP wrote wrong. Callers explain these rather
+# than offer a WARP bug report.
+UPSTREAM_RULES = frozenset({'not_in_sets', 'rank_below_cargo'})
 
 # `src.constants.RARITY_COLORS` — SETS turns these into overlay attribute
 # names (`rarity.lower().replace(' ', '')`), so an unknown value raises.
@@ -392,7 +402,18 @@ def _check_boff_abilities(build: dict, cache, out: list[Violation]) -> None:
                     # Ground abilities (kit modules) and abilities whose
                     # tier is absent carry no seat rank — no claim to make.
                     continue
-                if expected_slot != slot_index:
+                if environment == 'ground' and slot_index < expected_slot:
+                    # A ground seat's slot is the icon's position on the
+                    # screenshot, so the game put it there: cargo states a
+                    # higher unlock rank than the game enforces. Measured
+                    # 2026-12-06 over 76 confirmed ground abilities: 70 at or
+                    # above their cargo rank; the 6 below were Photon Grenade
+                    # (5 screenshots), Draw Fire and Sweeping Strikes, all
+                    # Lieutenant in cargo and seen in the Ensign slot.
+                    out.append(Violation(path, 'rank_below_cargo',
+                                         f'{name} {rank} unlocks at slot {expected_slot} per cargo',
+                                         f'slot {slot_index}', 'warning'))
+                elif expected_slot != slot_index:
                     out.append(Violation(path, 'rank_slot',
                                          f'{name} {rank} at slot {expected_slot}',
                                          f'slot {slot_index}', 'warning'))

@@ -828,14 +828,18 @@ class WarpWindow(QMainWindow):
         stores it or SETS's loader passes the row over. Neither is closable
         by a bug report here, so that case gets an explanation and no report
         button; `upstream_gaps` keeps the tally that makes the case upstream.
-        Anything else is a build WARP wrote incorrectly, which is worth
-        reporting.
+        `rank_below_cargo` is the same kind: the game shows a ground ability
+        in a slot below the rank cargo gives it, so the wiki's data is what
+        needs correcting. Anything else is a build WARP wrote incorrectly,
+        which is worth reporting.
         """
-        from warp.sets_schema import errors, issue_url, summarise
+        from warp.sets_schema import UPSTREAM_RULES, errors, issue_url, summarise
         from warp import __version__
 
-        upstream = [v for v in violations if v.rule == 'not_in_sets']
-        ours = [v for v in violations if v.rule != 'not_in_sets']
+        upstream = [v for v in violations if v.rule in UPSTREAM_RULES]
+        ours = [v for v in violations if v.rule not in UPSTREAM_RULES]
+        dropped = [v for v in upstream if v.rule == 'not_in_sets']
+        early = [v for v in upstream if v.rule == 'rank_below_cargo']
 
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Warning)
@@ -847,15 +851,29 @@ class WarpWindow(QMainWindow):
                 f'SETS resolves by silently dropping the entry.\n\n'
                 f'The file was written — this is a WARP bug worth reporting.')
         else:
-            names = ', '.join(sorted({v.got.split(" (")[0].strip("'")
-                                      for v in upstream})[:3])
-            box.setText(
-                f'SETS will drop {len(upstream)} item(s) from this build on '
-                f'import:\n\n'
-                f'{names}{"…" if len(upstream) > 3 else ""}\n\n'
-                f'WARP recognised them correctly and the exported file is '
-                f'correct — SETS is unable to place them. They are counted so '
-                f'the case for adding them can be made upstream.')
+            parts = []
+            if dropped:
+                names = ', '.join(sorted({v.got.split(" (")[0].strip("'")
+                                          for v in dropped})[:3])
+                parts.append(
+                    f'SETS will drop {len(dropped)} item(s) from this build on '
+                    f'import:\n\n'
+                    f'{names}{"…" if len(dropped) > 3 else ""}\n\n'
+                    f'WARP recognised them correctly and the exported file is '
+                    f'correct — SETS is unable to place them. They are counted so '
+                    f'the case for adding them can be made upstream.')
+            if early:
+                names = ', '.join(sorted({v.expected.split(' unlocks')[0].rsplit(' ', 1)[0]
+                                          for v in early})[:3])
+                parts.append(
+                    f'{len(early)} ground ability slot(s) sit lower than the wiki '
+                    f'says the ability unlocks:\n\n'
+                    f'{names}{"…" if len(early) > 3 else ""}\n\n'
+                    f'The game allows it — WARP read the slot from your '
+                    f'screenshot, and the file is correct. SETS reads the same '
+                    f'wiki data, so its picker will not offer the ability in that '
+                    f'slot, but the build loads with it in place.')
+            box.setText('\n\n'.join(parts))
         box.setDetailedText('\n'.join(str(v) for v in violations))
         report_btn = (box.addButton('Report on GitHub',
                                     QMessageBox.ButtonRole.ActionRole)
