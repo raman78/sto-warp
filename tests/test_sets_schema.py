@@ -198,8 +198,8 @@ def test_a_ground_ability_below_its_cargo_rank_is_a_cargo_disagreement(clean_bui
 
 def test_a_space_ability_below_its_cargo_rank_stays_a_warp_defect(clean_build,
                                                                   ground_cache):
-    """In space the slot comes from matching seats to the ship, which WARP
-    can get wrong (#6: Gravity Well I in slot 1), so it is still reported."""
+    """In space a seat's abilities go through WARP's matching of seats to
+    the ship, which can go wrong, so the position is still reported."""
     clean_build['space']['boffs'][0][0] = {'item': 'Photon Grenade', 'rank': 'I'}
 
     rules = [v.rule for v in sets_schema.validate_sets_build(clean_build, ground_cache)]

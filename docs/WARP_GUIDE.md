@@ -491,9 +491,12 @@ them.
 A bridge officer ability that has no free slot in its seat is not written
 either, and the summary names it — *"1 BOFF abilities left out — no free slot
 in their seat: Beams: Fire at Will"*. WARP gives each seat as many slots as
-SETS shows for that ship, so this means the screenshot shows more abilities
-in a seat than the ship's seat allows. Check that the screenshot belongs to
-the ship WARP recognised.
+SETS shows for that ship. That includes the Science Destroyers, whose
+Tactical seat has four slots in SETS and in the game even though the ship's
+listing says three. So the message means the screenshot shows more abilities
+in a seat than that ship's seat can hold. Check that the screenshot belongs
+to the ship WARP recognised — a bridge officer screen from another ship
+produces exactly this.
 
 Space and ground bridge officers are written to their own halves of the
 build. WARP tells them apart by the marker beside each seat — ground seats
@@ -531,9 +534,10 @@ the list of problems, your WARP version and the ship. Nothing is sent until you
 press submit on that page, and the report contains item names and version
 numbers only, never file paths or your user name.
 
-Tip: the same list also goes to the detection log (`warp_detection.log`, the
-WARP tab's **Detection Logs**), so you can send it later even if you closed the
-notice. Attach that file to the report — the system log does not carry it.
+Tip: the same list is also written to the detection log — the one shown on
+the WARP tab's **Detection Logs**, saved as `warp_detection.log` (see the log
+file table in section 7). You can send it later even if you closed the notice.
+Attach that file to a report; the system log does not contain the list.
 
 #### When SETS cannot take an item that was recognised correctly
 
@@ -568,12 +572,25 @@ people who maintain the wiki or SETS with real numbers behind it rather than
 one player's screenshot. The tally holds item names only — no screenshots and
 no build files — and is sent no more than once a day.
 
-The same notice, also without a report button, can say that a ground
-ability *sits lower than the wiki says it unlocks*. The game allows it — WARP
-read the slot from your screenshot — and the wiki's rank for that ability is
-what is out of date. Photon Grenade is the usual one. The build loads in SETS
-with the ability where you had it; only SETS' own picker would not offer it
-in that slot if you were choosing it by hand.
+The same notice, again without a report button, can also say that a ground
+ability *sits lower than the wiki says it unlocks*: *"1 ground ability slot(s)
+sit lower than the wiki says the ability unlocks: Photon Grenade"*.
+
+Every bridge officer ability unlocks at a certain officer rank, and SETS and
+WARP both take those ranks from the STO wiki. For a few ground abilities the
+wiki's rank is one step higher than the game's. Photon Grenade is the one
+seen most often: the game lets you put it in an officer's first slot, the
+wiki says it needs the second. WARP read the slot from your screenshot, so
+the game is right and the file says what you have. The build loads in SETS
+with the ability where you put it; only SETS' own list of abilities would
+not offer it in that slot if you picked it by hand.
+
+There is one visible side effect. The small Roman numeral on an ability icon
+(I, II or III) is its level, and WARP does not read it from the picture — it
+works it out from the slot and the wiki's ranks. When the wiki is a step off,
+so is that level: a Photon Grenade III in the third slot is written as
+Photon Grenade II. If the level matters to you, change it in SETS after
+loading the build. This goes away once the wiki is corrected.
 
 #### Checking a build file yourself
 

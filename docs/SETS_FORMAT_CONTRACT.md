@@ -200,9 +200,10 @@ files SETS itself wrote.
 
 ## Items SETS cannot know
 
-`not_in_sets` and `rank_below_cargo` are the two rules that report something no
-change here can fix (`sets_schema.UPSTREAM_RULES`). `rank_below_cargo` is
-described at the end of this section; the rest of it is about `not_in_sets`.
+Two rules report something no change in WARP can fix; both are listed in
+`sets_schema.UPSTREAM_RULES`. `not_in_sets` is covered first;
+`rank_below_cargo` has its own subsection at the end.
+
 Elite Fleet and Colony Security ground weapons are listed on a wiki page and
 stored in no cargo table, so WARP reaches them through the harvested overlay
 (`cargo.OVERLAY_FILES`) while SETS — reading the same tables that omit them —
@@ -216,9 +217,9 @@ rows SETS has never seen. Resolution is therefore not enough; the row's
 to SETS.
 
 Callers must not present this as a WARP defect.
-`WarpWindow._offer_schema_issue` splits the two cases: a build whose only
-violations are `not_in_sets` gets an explanation and **no** report button,
-and a mixed set reports the real defects alone.
+`WarpWindow._offer_schema_issue` splits violations on `UPSTREAM_RULES`: a
+build whose only violations are in that set gets an explanation and **no**
+report button, and a mixed set reports the real defects alone.
 
 ### The gap ledger
 
@@ -301,18 +302,39 @@ on its next push, and `--stale-after 0` shows the unfiltered total.
 
 ### Ground abilities the game allows lower than cargo says
 
-A ground seat's slot is the icon's position on the screenshot — nothing is
-matched or reordered on the way to the file — so a ground ability standing
-below its cargo unlock rank is where the game put it. Cargo states a higher
-rank than the game enforces, and the validator reports `rank_below_cargo`
-instead of `rank_slot`. `WarpWindow._offer_schema_issue` explains it and offers
-no report button, like `not_in_sets`.
+Within a ground seat, an ability's slot index is its icon's position on the
+screenshot: the exporter may move a whole seat to another of the four ground
+seats, but never reorders abilities inside one. So a ground ability standing
+in a lower slot than cargo's `rank<N>rank` allows is where the game put it.
+Cargo states a higher rank than the game enforces, and the validator reports
+`rank_below_cargo` instead of `rank_slot` (ground only, and only for a slot
+*below* the cargo rank). `WarpWindow._offer_schema_issue` explains it and
+offers no report button.
 
 Measured 2026-12-06 over the maintainer's confirmed annotations: 76 ground
-abilities in 20 complete `[G]` seats, 37 at their cargo unlock slot, 33 above
-it, and 6 below — all three names Lieutenant in cargo and seen in the Ensign
-slot: Photon Grenade (4 screenshots, plus the one in GitHub #3), Draw Fire and
-Sweeping Strikes. The fix is a wiki correction, not a local override.
+abilities in 20 complete `[G]` seats — 37 at their cargo unlock slot, 33
+above it, 6 below. The six are three names, all `rank1rank = Lieutenant` in
+cargo and all seen at rank I in the Ensign slot:
+
+| Ability | Screenshots | Higher tiers seen |
+|---|---|---|
+| Photon Grenade | 4, plus GitHub #3 | III in the Lt. Commander slot (cargo: Commander) |
+| Sweeping Strikes | 2 | none |
+| Draw Fire | 1 | none |
+
+For Photon Grenade the whole ladder sits one seat rank lower in game than in
+cargo: one seat in `screenshot_2026-01-16-21-45-54.jpg` holds Photon Grenade I
+in slot 0 and Photon Grenade III in slot 2. That has a second effect the
+validator cannot see. WARP does not read the Roman numeral off the icon;
+`sets_export._resolve_rank` derives it from the slot and cargo, so slot 2
+gets **II** — the tier cargo puts at Lt. Commander — while the game shows
+III. The exported rank is wrong, and because it agrees with cargo no rule
+fires.
+
+The fix for both is a wiki correction, not a local override of cargo: SETS
+reads the same rows, and a local patch would make WARP and SETS disagree.
+Reading the numeral from the icon would fix the rank without the wiki, at the
+cost of a new recognition step; not done.
 
 SETS loads such a build intact: `remove_invalid_build_items` removes an
 ability only when its name is unknown, and `load_boff_stations` reads
@@ -320,14 +342,16 @@ ability only when its name is unknown, and `load_boff_stations` reads
 own picker, which lists abilities per slot from the same cargo rank, would not
 offer the ability there.
 
-Space keeps `rank_slot` for the same position. There the slot depends on WARP
-matching recognised seats to the ship's layout, which can go wrong — GitHub
-#6's `Gravity Well I` in slot 1 was WARP's error — so it stays reportable.
+Space keeps `rank_slot` for the same position. There a seat's abilities go
+through WARP's matching of recognised seats to the ship's layout, which can
+go wrong — GitHub #6 reported `Gravity Well I` in slot 1 from a session whose
+ground abilities had been written into space seats — so it stays reportable.
 
 ## Seat specs and ability ranks
 
-Two build fields cannot be read off the screenshot and are derived
-instead:
+Two build fields are not read from the screenshot and are derived
+instead (the Roman numeral is visible on each ability icon, but WARP does not
+read it):
 
 | Field | Derived from | Written by |
 |---|---|---|
@@ -372,7 +396,9 @@ already there.
 Ranks are not one-per-slot: `Cannons: Rapid Fire` unlocks I/II/III at
 Lieutenant / Lt. Commander / Commander, so a Lieutenant slot carries rank
 I, while `Aceton Beam` has no tier an Ensign slot could hold. The
-`rank_slot` rule above flags exports that disagree with cargo.
+`rank_slot` rule above flags exports that disagree with cargo. Where cargo
+itself disagrees with the game, the derived rank inherits the error — see
+"Ground abilities the game allows lower than cargo says".
 
 Both readers of `ship_list.json` normalise its field types first — the
 two cargo mirrors disagree on them; see
