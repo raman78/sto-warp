@@ -8,6 +8,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Entries describe the user-visible changes in each release. Implementation
 details live in the git history.
 
+## [1.0.44] — 2026-12-06
+
+### Fixed
+
+- **Ground bridge officers no longer end up in the ship's seats.** When an
+  away-team screenshot was in the same folder as a space build, its abilities
+  were either missing from the exported file or written into free space seats.
+  Space and ground bridge officers are now written to their own sections of
+  the build.
+- **Science Destroyers keep all four abilities in their Tactical seat.** The
+  fourth ability was missing from the exported file and the one after it moved
+  into its slot. The seat now has the four slots it has in the game and in
+  SETS.
+- **A bridge officer ability with no room in its seat is named in the export
+  summary** instead of disappearing or replacing another ability.
+- **The SETS schema report asks for the right log.** It asked for the system
+  log, which does not contain the export details; it now asks for the
+  detection log.
+
+### Changed
+
+- A ground ability placed lower than the STO Wiki says it unlocks — most often
+  Photon Grenade — is now explained as an out-of-date wiki entry instead of
+  being offered as a WARP bug report. Until the wiki is corrected, the level
+  written for such an ability can be one lower than its icon shows (II instead
+  of III).
+
 ## [1.0.43] — 2026-11-23
 
 ### Fixed
