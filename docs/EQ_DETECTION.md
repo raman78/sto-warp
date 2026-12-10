@@ -108,6 +108,27 @@ label's own height. Further apart they are different rows, and averaging
 would place the row where no row exists; the more confident hit wins
 instead.
 
+### A two-line label read as one box
+
+Most row labels are two lines (`Engineering` / `Consoles`), and
+`_cluster_2line_labels` pairs a first line with the second line below it.
+How far below is allowed is measured in line heights, and the line height is
+the **shorter** of the two tokens. OCR sometimes returns both lines of a label
+as a single box, two lines tall and with garbled text that still matches the
+first-line keyword. Measured from the taller token, the allowance doubled and
+that box paired with the *next* row's second line.
+
+Observed 2026-12-10 on a T6-X2 Avenger: `Engionecing` (36 px tall, for
+*Engineering Consoles*) took the `Consoles` under `Science`. Engineering was
+anchored half a row low, Science lost its anchor, and interpolation put a
+phantom row between Universal and Engineering — shown to the user as an
+Unknown group of four, with Engineering's real cells duplicated under it.
+Measured with the shorter token over the 138 space screenshots in the
+training store (`dev/probe_eq_2line_pair.py`, shipped `detect_eq_geometry`
+on cached tokens): that screenshot was the only one whose geometry changed.
+The tall token now pairs with nothing; its row is placed by interpolation and
+named from the slots around it (§2).
+
 ### Row pitch counts only the rows it can be sure of
 
 `row_pitch` is read from the labels OCR found: for two consecutive labels,

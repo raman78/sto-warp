@@ -74,3 +74,29 @@ def test_the_pitch_comes_from_pairs_whose_row_count_is_certain():
     geom = eg.detect_eq_geometry(_panel(), ocr_tokens=tokens)
     assert geom is not None
     assert geom.row_pitch == 50
+
+
+def _line(text, y0, h=16, x0=100, x1=200):
+    return {'text': text, 'low': text.lower(), 'conf': 0.99,
+            'cx': (x0 + x1) // 2, 'cy': y0 + h // 2, 'x0': x0, 'y0': y0,
+            'x1': x1, 'y1': y0 + h, 'w': x1 - x0, 'h': h}
+
+
+def test_a_label_read_as_one_tall_token_does_not_take_the_next_rows_second_line():
+    # Rows 50 px apart: Devices, Universal, Engineering, Science, Tactical.
+    # OCR read "Engineering / Consoles" as ONE garbled token two lines tall
+    # (seen on a real screenshot as 'Engionecing'). Its height must not widen
+    # the gap allowed to a second line, or it pairs with Science's
+    # "Consoles" 33 px further down: Engineering is anchored half a row low,
+    # Science loses its label, and a phantom row appears between.
+    tokens = [
+        _line('Devices', 292),
+        _line('Universal', 333), _line('Consoles', 351),
+        _line('Engionecing', 382, h=36),
+        _line('Science', 433), _line('Consoles', 451),
+        _line('Tactical', 483), _line('Consoles', 501),
+    ]
+    geom = eg.detect_eq_geometry(_panel(), ocr_tokens=tokens)
+    assert geom is not None
+    assert geom.row_cys == [300, 350, 400, 450, 500]
+    assert geom.eq_label_cys[eg.STD_ORDER['Science Consoles']] == 450

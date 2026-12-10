@@ -340,7 +340,10 @@ def _cluster_2line_labels(tokens: list[dict]) -> list[dict]:
             ox = max(0, min(f['x1'], s['x1']) - max(f['x0'], s['x0']))
             min_w = max(1, min(f['w'], s['w']))
             x_overlap = ox / min_w
-            line_h = max(f['h'], s['h'])
+            # The shorter token is one line tall. A first-line token can
+            # be both lines read as one box; its height would double the
+            # gap allowed and let it take the NEXT row's second line.
+            line_h = min(f['h'], s['h'])
             y_gap = s['y0'] - f['y1']
             if x_overlap > 0.4 and -line_h * 0.5 <= y_gap <= line_h * 1.6:
                 composites.append({
