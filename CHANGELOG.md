@@ -8,7 +8,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 Entries describe the user-visible changes in each release. Implementation
 details live in the git history.
 
-## [Unreleased]
+## [1.0.45] — 2026-12-10
+
+### Added
+
+- **A screenshot guide with pictures.** A new guide shows, screen by screen,
+  what a screenshot has to contain for WARP to read it, with an example of
+  each and the result WARP produced from it. The user guide gained a
+  step-by-step walkthrough with pictures of WARP, WARP CORE and Fast
+  Correction Mode, and now matches the program where it had drifted (where
+  the export button is, when uploads run, the colour of auto-confirmed
+  boxes).
 
 ### Fixed
 
@@ -17,7 +27,7 @@ details live in the git history.
   showed the real Engineering consoles as an "Unknown" group, and put empty
   slots under it. The rows now match the ship.
 - **Empty bridge officer slots read the same in WARP as in WARP CORE.** The
-  results list showed the internal marker `__inactive__`; it now says
+  results list showed an internal placeholder name for them; it now says
   `[inactive slot]` (or `[empty slot]`), in the same colour WARP CORE uses.
 
 ## [1.0.44] — 2026-12-06
