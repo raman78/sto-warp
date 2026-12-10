@@ -31,6 +31,11 @@ annotations, Fast Correction staging, logs — reaches the real folders.
 
 Usage:
     QT_QPA_PLATFORM=offscreen python tools/docshots.py EXAMPLES_DIR OUT_DIR [shot,...]
+        [--size WxH] [--compare docs/images]
+
+--compare lists, after the run, every picture under docs/images that the
+fresh take differs from — pixel-exact, because two runs of an unchanged
+program give identical files. That list is the set of stale pictures.
 
 Write to a scratch OUT_DIR first and look at every picture before copying
 any into docs/images/. The script cannot tell a right picture from a
@@ -120,6 +125,56 @@ def _settle(app, seconds: float) -> None:
         time.sleep(0.05)
 
 
+def _photograph(app, win, path: Path) -> None:
+    """Pin what is not the program's to show, then save the window's pixels.
+
+    The status line gets the text it shows after the start-up sync. The
+    "N not yet shared" count is hidden, as it is for a user with nothing
+    pending: it reads the maintainer's own backlog (copied into the sandbox),
+    and it is refreshed in the background, so whether it is drawn at all
+    depended on timing — measured 2026-12-10, it was the one difference
+    between two runs of an unchanged program.
+    """
+    win.statusBar().showMessage(IDLE_STATUS)
+    win._core_win._backlog_label.hide()
+    _settle(app, 0.3)
+    win.grab().save(str(path))
+
+
+def compare(fresh_dir: Path, docs_dir: Path) -> int:
+    """Report, per picture the docs hold, whether a fresh take differs.
+
+    Pixel-exact: two runs of an unchanged program produce identical files
+    (measured 2026-12-10, 16 of 16 after pinning the backlog count), so any
+    difference is the program — or its models and data — showing something
+    else. Returns the number of pictures that differ or are missing.
+    """
+    import cv2
+    import numpy as np
+    stale = 0
+    for doc_pic in sorted(docs_dir.rglob('*.png')):
+        new = fresh_dir / doc_pic.name
+        rel = doc_pic.relative_to(docs_dir.parent)
+        if not new.is_file():
+            print(f'NOT TAKEN {rel} — no shot of that name in this run')
+            continue
+        a, b = cv2.imread(str(doc_pic)), cv2.imread(str(new))
+        if a is None or b is None or a.shape != b.shape:
+            print(f'STALE     {rel} — size changed '
+                  f'{None if a is None else a.shape[:2]} -> {None if b is None else b.shape[:2]}')
+            stale += 1
+            continue
+        diff = np.any(a != b, axis=2)
+        if not diff.any():
+            print(f'same      {rel}')
+            continue
+        ys, xs = np.nonzero(diff)
+        print(f'STALE     {rel} — {int(diff.sum())} px differ in '
+              f'x {xs.min()}-{xs.max()}, y {ys.min()}-{ys.max()}')
+        stale += 1
+    return stale
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.split('\n\n')[0])
     ap.add_argument('examples', type=Path)
@@ -128,6 +183,10 @@ def main() -> int:
                     help='comma-separated shot names to take; default all')
     ap.add_argument('--size', default='x'.join(map(str, WINDOW_SIZE)),
                     help='window size WxH, default %(default)s')
+    ap.add_argument('--compare', type=Path, metavar='DOCS_IMAGES',
+                    help='after taking, compare every picture under this '
+                         'folder (e.g. docs/images) with the fresh one of the '
+                         'same name and list the ones that changed')
     args = ap.parse_args()
 
     manifest = {k: v for k, v in json.loads(MANIFEST.read_text()).items()
@@ -201,12 +260,10 @@ def main() -> int:
                 win._warp_win._last_folder = build_dir
                 win._warp_win._results._overrides = dict(overrides)
                 win._warp_win._on_finished(result)
-                win.statusBar().showMessage(IDLE_STATUS)
-                _settle(app, 0.3)
                 return win
 
             win = _window()
-            win.grab().save(str(args.out / f'{shot}-warp.png'))
+            _photograph(app, win, args.out / f'{shot}-warp.png')
             win.close()
 
             rv = None
@@ -217,9 +274,7 @@ def main() -> int:
                 key = next(iter(rv._items_by_file))
                 rv.open_in_warp_core.emit(key, list(rv._items_by_file[key]))
                 _settle(app, 8)
-                win.statusBar().showMessage(IDLE_STATUS)
-                _settle(app, 0.3)
-                win.grab().save(str(args.out / f'{shot}-core.png'))
+                _photograph(app, win, args.out / f'{shot}-core.png')
                 win.close()
             if spec.get('fast'):
                 win = _window()
@@ -231,15 +286,16 @@ def main() -> int:
                     {k: list(v) for k, v in rv._items_by_file.items()},
                     dict(rv._stype_by_file))
                 _settle(app, 8)
-                win.statusBar().showMessage(IDLE_STATUS)
-                _settle(app, 0.3)
-                win.grab().save(str(args.out / f'{shot}-fast.png'))
+                _photograph(app, win, args.out / f'{shot}-fast.png')
                 win.close()
             stype = next(iter(result.per_file_screen_type.values()), '')
             print(f'TAKEN     {shot}: {len(result.items)} items, screen type {stype!r}')
             taken += 1
     sandbox.cleanup()
     print(f'{taken} example(s) written to {args.out} — look at every picture before using it')
+    if args.compare:
+        stale = compare(args.out, args.compare)
+        print(f'{stale} picture(s) in {args.compare} differ from this run')
     return 0
 
 

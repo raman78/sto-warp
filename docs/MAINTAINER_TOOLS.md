@@ -198,7 +198,7 @@ override.
 ### Retake the user guide's pictures
 
 ```
-QT_QPA_PLATFORM=offscreen python tools/docshots.py EXAMPLES_DIR OUT_DIR [shot,...] [--size WxH]
+QT_QPA_PLATFORM=offscreen python tools/docshots.py EXAMPLES_DIR OUT_DIR [shot,...] [--size WxH] [--compare docs/images]
 ```
 
 The pictures in `docs/images/guide/` (WARP guide) and `docs/images/capture/`
@@ -218,6 +218,20 @@ nothing to the real folders; the launcher's sync, menu-entry install and
 session clean-up are switched off. Write to a scratch folder, open every
 picture, and only then copy into `docs/images/` — a wrong blur box or a
 changed recognition saves without complaint.
+
+`--compare docs/images` answers the question a program change raises: which
+published pictures does it make stale. After the run it compares every
+picture under that folder with the fresh one of the same name, pixel for
+pixel, and prints `same`, `STALE` with how many pixels differ and the box
+they fall in, or `NOT TAKEN` for a picture this run has no shot for. Exact
+comparison works because a run is deterministic: two runs of an unchanged
+program produced identical pictures (measured 2026-12-10, all 16). The two
+things that varied between runs are pinned before each grab — the status
+bar shows its idle text, and the "not yet shared" counter, which depends on
+how far the background upload had got, is hidden. A `STALE` picture is a
+picture to look at, not to copy blindly: recognition changes too when the
+models or the training data on this machine change, so the difference may
+be the program's improvement, or it may be a regression worth fixing first.
 
 ---
 
