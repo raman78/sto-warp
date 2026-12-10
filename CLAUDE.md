@@ -162,7 +162,7 @@ sto-warp/
 ├── docs/                          # technical + user docs
 ├── tests/                         # validation tests only (pytest)
 ├── dev/                           # maintainer scripts — gitignored entirely
-├── tools/                         # repo-level helper (crops tarball)
+├── tools/                         # repo-level helpers (crops tarball, SETS contract, docshots)
 ├── packaging/                     # native packages (aur, windows)
 └── warp/
     ├── cli.py                     # console script → subcommand dispatcher

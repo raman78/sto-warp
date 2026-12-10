@@ -201,7 +201,8 @@ override.
 QT_QPA_PLATFORM=offscreen python tools/docshots.py EXAMPLES_DIR OUT_DIR [shot,...] [--size WxH]
 ```
 
-The pictures in `docs/images/guide/` are the real launcher window, drawn
+The pictures in `docs/images/guide/` (WARP guide) and `docs/images/capture/`
+(capture guide) are the real launcher window, drawn
 offscreen at 2560x1440 around a real recognition of an example screenshot.
 `tools/docshots_examples.json` lists the examples by file name: the shot name,
 boxes to pixelate (captain, ship, registry and officer names — the pixelated
@@ -215,7 +216,7 @@ The run works in a throwaway sandbox holding copies of the training data,
 models and knowledge, so it recognises exactly as this machine does and writes
 nothing to the real folders; the launcher's sync, menu-entry install and
 session clean-up are switched off. Write to a scratch folder, open every
-picture, and only then copy into `docs/images/guide/` — a wrong blur box or a
+picture, and only then copy into `docs/images/` — a wrong blur box or a
 changed recognition saves without complaint.
 
 ---

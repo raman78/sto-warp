@@ -33,7 +33,7 @@ Usage:
     QT_QPA_PLATFORM=offscreen python tools/docshots.py EXAMPLES_DIR OUT_DIR [shot,...]
 
 Write to a scratch OUT_DIR first and look at every picture before copying
-any into docs/images/capture/. The script cannot tell a right picture from a
+any into docs/images/. The script cannot tell a right picture from a
 wrong one: a blur box that misses a name, or a result that changed because
 the community model did, both save without complaint.
 

@@ -181,7 +181,8 @@ store. They are maintainer-only and do not run in the user's session.
 4. `_thumb_for_name` returning nothing for a virtual name (§2.2).
 5. The three write gates in `build_writer` (§2.4).
 6. `_seat_label_from_items` in `boff_keys` (§2.4).
-7. `_review_row_visuals` in the trainer (§2.6).
+7. `warp.gui.item_label`, called by `_review_row_visuals` in the trainer,
+   `ResultsView._populate_tree` in WARP and the canvas card (§2.6).
 
 **Not user-view filters** — legitimate internals, or subject to §4:
 
@@ -260,3 +261,7 @@ flags in one change per Z5-C.3, and record the result here.
   three; `__boff_*` labels never leave the layout detector, so they do not
   rely on a downstream filter. Added the flat-template seed filter, the
   current flag divergence as Z5-C.7, and §5.
+- 2026-12-10: WARP's results tree was found printing the raw `__inactive__` —
+  a user view this map had not listed. All three views now name virtual items
+  through `warp.gui.item_label` (§2.6, item 7 in §3), guarded by
+  `tests/test_results_view_virtual_labels.py`.

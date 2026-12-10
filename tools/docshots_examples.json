@@ -1,5 +1,5 @@
 {
-  "_comment": "Example screenshots for docs/CAPTURE_GUIDE.md. Keyed by file name in the examples folder (the folder itself is the maintainer's, not in the repo). 'blur' boxes are [x, y, w, h] in the original image's pixels and cover every name a picture shows: captain, ship, registry, bridge officers. 'shot' is the stem of the two pictures written to docs/images/capture/. Optional 'stype': the screen type the reader must set by hand because WARP does not detect it.",
+  "_comment": "Example screenshots for docs/CAPTURE_GUIDE.md and docs/WARP_GUIDE.md. Keyed by file name in the examples folder (the folder itself is the maintainer's, not in the repo). 'blur' boxes are [x, y, w, h] in the original image's pixels and cover every name a picture shows: captain, ship, registry, bridge officers. 'shot' is the stem of the pictures written (<shot>-game, -warp, and -core / -fast when those keys are true); they are copied by hand into docs/images/capture/ or docs/images/guide/. Optional 'stype': the screen type the reader must set by hand because WARP does not detect it.",
   "space_eq.png": {
     "shot": "space-equipment",
     "blur": [
