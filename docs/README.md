@@ -1,7 +1,9 @@
 # sto-warp documentation
 
 **Start here:** [`WARP_GUIDE.md`](WARP_GUIDE.md) — the user guide for both
-programs, from first run to exporting a build. Everything else on this page is
+programs, from first run to exporting a build. Before the first run,
+[`CAPTURE_GUIDE.md`](CAPTURE_GUIDE.md) shows which screenshots to take, with an
+example of each and what WARP makes of it. Everything else on this page is
 written for people who read or change the code.
 
 ## Recognition pipeline

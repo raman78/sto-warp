@@ -63,7 +63,8 @@ complete data set. On every later run the cache is refreshed
 silently in the background. Everything is cached under
 `~/.config/warp/` (or `$XDG_CONFIG_HOME/warp/` when set). Nothing is
 committed to this repository. See `docs/WARP_GUIDE.md` for the
-user-facing walkthrough and `docs/SYNC_ARCHITECTURE.md` for the
+user-facing walkthrough, `docs/CAPTURE_GUIDE.md` for which screenshots to
+take and `docs/SYNC_ARCHITECTURE.md` for the
 technical view.
 
 ## License

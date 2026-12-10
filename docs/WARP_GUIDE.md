@@ -36,7 +36,10 @@ WARP CORE lets you review, correct, and confirm what WARP found — and feed tho
 
 WARP reads the standard STO build screens **from the PC version of the game**. Console screenshots (PlayStation, Xbox) are not supported — if any end up in your folder, mark them as *Discard* (see [Double-click — change screen type](#double-click--change-screen-type) in section 4).
 
-Open your ship/character loadout in-game and take full-screen screenshots of:
+Open your ship/character loadout in-game and take full-screen screenshots of
+the screens below. [Taking screenshots WARP can read](CAPTURE_GUIDE.md) shows
+each one with an example and the result WARP produced from it.
+
 
 | Screen | Contains |
 |--------|----------|
