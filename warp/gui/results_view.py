@@ -35,6 +35,7 @@ from PySide6.QtWidgets import (
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
+from warp.gui import item_label
 from warp.recognition.boff_keys import group_items_by_seat, order_items_for_display
 from warp.style import (
     BG as _THEME_BG, LBG as _THEME_LBG, ACCENT as _THEME_ACCENT,
@@ -1017,13 +1018,21 @@ class ResultsView(QWidget):
                 child = QTreeWidgetItem(parent)
                 child.setText(0, '')
                 child.setText(1, str(it.slot_index + 1))
-                _name = it.name or '—'
-                if getattr(it, 'match_origin', '') == 'user':
+                # An empty or inactive slot reads as WARP CORE shows it —
+                # `[inactive slot]` in its own colour, from the table both
+                # windows share — never as the internal `__inactive__`.
+                _from_user = getattr(it, 'match_origin', '') == 'user'
+                _name, _vcol = item_label(it.name or '', confirmed=_from_user)
+                _name = _name or '—'
+                if _vcol:
+                    child.setForeground(2, QBrush(QColor(_vcol)))
+                if _from_user:
                     # ✓ + green already say 'this came back from your own WARP
                     # CORE correction'; the tooltip that used to spell it out
                     # is gone with the rest of the tree tooltips.
                     _name = f'✓ {_name}'
-                    child.setForeground(2, QBrush(QColor('#7effc8')))
+                    if not _vcol:
+                        child.setForeground(2, QBrush(QColor('#7effc8')))
                 child.setText(2, _name)
                 child.setText(3, f'{it.confidence:.0%}')
                 # No tooltip on tree rows: the card lives on the canvas, beside

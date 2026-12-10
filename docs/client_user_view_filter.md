@@ -136,7 +136,12 @@ WARP CORE shows recognition output to the user, so a raw `__empty__` would be
 both ugly and ambiguous. Two behaviours, and only the first is a filter:
 
 - `_review_row_visuals` renders `[empty slot]` / `[inactive slot]` instead of
-  the literal name.
+  the literal name. So do WARP's results tree (`ResultsView._populate_tree`)
+  and the canvas card both windows share: all three take the text and its
+  colour from one function, `warp.gui.item_label`, and a test fails any
+  module that reads the label tables past it. WARP's tree printed the raw
+  `__inactive__` until 2026-12-10 — it was the one view that never looked
+  the tables up.
 - The virtual names are deliberately **offered** as labels: they appear in the
   rematch candidate lists and in the item selector, because a user must be
   able to say "yes, this slot is empty". Without that there would be no

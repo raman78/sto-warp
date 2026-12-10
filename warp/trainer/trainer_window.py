@@ -2437,7 +2437,7 @@ class WarpCoreWindow(QMainWindow):
     _CONFLICT_COLOR    = '#ff9a3c'   # orange — community conflict
     # Empty and inactive are different states — an open slot against a locked
     # one — and shared a single grey until 2026-09-06, so the list could not
-    # tell them apart. The two hues live in `warp.gui.VIRTUAL_COLOURS`, which
+    # tell them apart. Text and hue both come from `warp.gui.item_label`, which
     # the canvas tooltip reads as well, so the views cannot drift.
     _CROSS_CHECK_COLOR = '#ffcc00'   # gold — slot type mismatch
     _UNMATCHED_COLOR   = '#ff5555'   # red — no name / low conf
@@ -2476,10 +2476,9 @@ class WarpCoreWindow(QMainWindow):
             # say the latter. Reporting `Inactive` here meant a confirmed
             # empty slot never showed as confirmed, so a reviewer could not
             # tell a row they had checked from one they had not.
-            from warp.gui import VIRTUAL_LABELS, virtual_colour
-            item_text   = VIRTUAL_LABELS.get(name, name)
+            from warp.gui import item_label
+            item_text, color = item_label(name, confirmed=True)
             status_text = 'Auto' if auto_confirmed else 'Confirmed'
-            color       = virtual_colour(name, confirmed=True)
         elif confirmed and auto_confirmed:
             item_text   = name or '—'
             status_text = 'Auto'
@@ -2491,10 +2490,9 @@ class WarpCoreWindow(QMainWindow):
         elif is_virtual:
             # Same rule for a row still awaiting review: what it holds is in
             # the text, how far along it is goes here.
-            from warp.gui import VIRTUAL_LABELS, virtual_colour
-            item_text   = VIRTUAL_LABELS.get(name, name)
+            from warp.gui import item_label
+            item_text, color = item_label(name, confirmed=False)
             status_text = 'Pending'
-            color       = virtual_colour(name, confirmed=False)
         elif cross_check_failed:
             item_text   = f'⚠ {name or "— unmatched —"}'
             status_text = 'Type ✕'
@@ -3706,7 +3704,7 @@ class WarpCoreWindow(QMainWindow):
             self._recognition_cache[fname] = list(self._recognition_items)
 
     def _advance_to_next_unconfirmed(self, current_row: int):
-        # Auto-confirmed rows (yellow) are program decisions awaiting human
+        # Auto-confirmed rows (light blue) are program decisions awaiting human
         # review — treat them as still needing advance, otherwise Enter
         # strands the user on screens where every row was auto-accepted
         # (typical for BOFF, where most abilities clear the conf threshold).
@@ -3729,7 +3727,7 @@ class WarpCoreWindow(QMainWindow):
         The guard compares the editors against what the row stores, so a
         row whose name or slot the user has just changed is a real edit
         and still goes through accept — whichever widget has focus.
-        Auto-confirmed (yellow) rows are program decisions awaiting
+        Auto-confirmed (light blue) rows are program decisions awaiting
         review, so Enter still confirms them.
         """
         row = self._review_list.currentRow()

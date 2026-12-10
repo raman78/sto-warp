@@ -45,6 +45,24 @@ def virtual_colour(name: str, confirmed: bool = True) -> str | None:
     return entry['confirmed' if confirmed else 'pending']
 
 
+def item_label(name: str, confirmed: bool = True) -> tuple[str, str | None]:
+    """What a user reads for an item name, and the colour it has of its own.
+
+    The one place an item name is turned into display text. `__empty__` /
+    `__inactive__` become `[empty slot]` / `[inactive slot]` in their colour
+    (the paler shade while unconfirmed); a real item keeps its name and gets
+    None, leaving the colour to the caller's own state rules. An empty name
+    stays empty — each view has its own placeholder for "nothing matched".
+
+    Every view that shows recognised items — WARP CORE's review list, WARP's
+    results tree, the canvas card both share — goes through here, so they
+    cannot disagree on what an empty slot is called. Until 2026-12-10 each
+    looked the tables up itself, and WARP's tree never did: it printed
+    `__inactive__`.
+    """
+    return VIRTUAL_LABELS.get(name, name), virtual_colour(name, confirmed)
+
+
 def env_for_slot(slot: str, build_type: str = '') -> str | None:
     """Best-effort 'space' / 'ground' for a review item, for env-aware icons.
 
@@ -156,10 +174,10 @@ def slot_tooltip_html(slot: str, name: str, conf: float, *,
     # `__empty__` / `__inactive__` are shown as the words a user reads, in the
     # same two colours the review list uses, so a glance at either view says
     # the same thing.
-    v_colour = virtual_colour(name, confirmed=True)
+    v_text, v_colour = item_label(name, confirmed=True)
     if v_colour:
         name_disp = (f'<span style="color:{v_colour}">'
-                     f'<b>{VIRTUAL_LABELS[name]}</b></span>')
+                     f'<b>{v_text}</b></span>')
     else:
         name_disp = f'<b>{name}</b>' if name else '— unmatched —'
 
@@ -169,7 +187,7 @@ def slot_tooltip_html(slot: str, name: str, conf: float, *,
         lines = [slot_disp, name_disp, f'<i>{status}</i>']
         if conf > 0.0:
             ml_text = orig_name if orig_name and orig_name != name else name
-            ml_text = VIRTUAL_LABELS.get(ml_text, ml_text) or '— unmatched —'
+            ml_text = item_label(ml_text)[0] or '— unmatched —'
             lines.append(f'ML: <span style="color:{colour}">{ml_text} ({conf:.1%})</span>')
         else:
             lines.append('<span style="color:#888">ML: unknown (previous session)</span>')

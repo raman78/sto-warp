@@ -76,8 +76,8 @@ every icon of every section has to be visible.
 What must be on it: **every seat**, with its rank and profession badge on
 the left and all of its ability slots. The badge is how WARP knows which
 profession a seat is, and so which abilities can sit there. An empty
-ability slot is fine: WARP lists it as `__inactive__` and leaves it out of
-the exported build.
+ability slot is fine: WARP lists it as `[inactive slot]` and leaves it out
+of the exported build.
 
 ![A space bridge officer screen](images/capture/space-boffs-game.png)
 

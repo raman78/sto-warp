@@ -16,6 +16,9 @@ details live in the git history.
   screenshots WARP added an extra console row that does not exist in the game,
   showed the real Engineering consoles as an "Unknown" group, and put empty
   slots under it. The rows now match the ship.
+- **Empty bridge officer slots read the same in WARP as in WARP CORE.** The
+  results list showed the internal marker `__inactive__`; it now says
+  `[inactive slot]` (or `[empty slot]`), in the same colour WARP CORE uses.
 
 ## [1.0.44] — 2026-12-06
 
