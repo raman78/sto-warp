@@ -25,6 +25,7 @@ pipeline moves at all, [`DATA_LIFECYCLE.md`](DATA_LIFECYCLE.md).
 | Which items does SETS refuse on import? | `admin_sets_gaps_report.py` |
 | Is my local training store poisoned? | `warp.tools.scrub_training_data` |
 | Is the offline cargo snapshot stale? | `warp.tools.make_baseline --check` |
+| Are the user guide's pictures out of date? | `tools/docshots.py` |
 
 The first is in **sto-warp** and needs no token. The rest live in
 **sets-warp-backend** and need `HF_TOKEN` (from its `.env`), because they
@@ -191,6 +192,31 @@ Decide per release, and read [`CARGO_DATA_PLAN.md`](CARGO_DATA_PLAN.md)
 first. The tool refuses a file that came back more than 5% smaller and exits
 3; treat that as a signal to find out what upstream lost, not as something to
 override.
+
+---
+
+### Retake the user guide's pictures
+
+```
+QT_QPA_PLATFORM=offscreen python tools/docshots.py EXAMPLES_DIR OUT_DIR [shot,...] [--size WxH]
+```
+
+The pictures in `docs/images/guide/` are the real launcher window, drawn
+offscreen at 2560x1440 around a real recognition of an example screenshot.
+`tools/docshots_examples.json` lists the examples by file name: the shot name,
+boxes to pixelate (captain, ship, registry and officer names — the pixelated
+copy is the only one recognition sees), the screen type a reader has to set
+by hand where WARP does not detect it, and whether to also take the WARP CORE
+(`core`) and Fast Correction (`fast`) views. The examples folder is the
+maintainer's and is not in the repo; only screenshots of the maintainer's own
+characters go in it, since the pictures are published.
+
+The run works in a throwaway sandbox holding copies of the training data,
+models and knowledge, so it recognises exactly as this machine does and writes
+nothing to the real folders; the launcher's sync, menu-entry install and
+session clean-up are switched off. Write to a scratch folder, open every
+picture, and only then copy into `docs/images/guide/` — a wrong blur box or a
+changed recognition saves without complaint.
 
 ---
 

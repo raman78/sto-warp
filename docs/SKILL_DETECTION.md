@@ -107,9 +107,16 @@ silently shift every node after it. The export contract is in
 
 ## In WARP
 
-- **Preview** draws each node's box: green for ON, red for OFF. As with
-  every screen in WARP, a changed screen type takes effect after **Rerun
-  Recognition**.
+- The **canvas** of the Results view draws each node's box: green for ON,
+  red for OFF. As with every screen in WARP, a changed screen type takes
+  effect after **Rerun Recognition**.
+- The installed screen classifier has no skill class (measured 2026-12-10:
+  its 8 classes are BOFFS, DISCARD, GROUND_EQ, GROUND_MIXED, SPACE_EQ,
+  SPACE_MIXED, SPECIALIZATIONS, TRAITS — too few confirmed skill screens
+  for the backend to admit one). A skill tree therefore comes out as some
+  other type — TRAITS and DISCARD on the two examples tried — with nothing
+  read, and the user sets the type by hand. The guide says so
+  (`WARP_GUIDE.md` §3, Step by step).
 - The **summary line** after a run lists ON counts per career (space) and
   per tree (ground).
 - **Export to SETS JSON** adds `space_skills` / `ground_skills` to the

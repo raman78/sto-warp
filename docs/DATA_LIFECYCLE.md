@@ -25,7 +25,7 @@ admin scripts, HF-token handling) see the backend's
 │   ~/.local/share/warp/training_data/                                     │
 │       annotations.json + crops/<sha>.png  +  screen_types/<TYPE>/<sha>.png│
 │             │                                                            │
-│             │  SyncWorker: every 10 min, ≤1000 uploads/day per install   │
+│             │  SyncWorker: launch + 60 min (WARP CORE alone: 5 min)      │
 │             ▼                                                            │
 └─────────────┼────────────────────────────────────────────────────────────┘
               │
@@ -576,7 +576,7 @@ in [`client_user_view_filter.md`](client_user_view_filter.md).
 | Step | Time after Accept |
 |---|---|
 | Local crop written to `~/.local/share/warp/training_data/` | < 100 ms |
-| `SyncWorker` upload batch posted to backend | up to 10 min (next sync tick) |
+| `SyncWorker` upload batch posted to backend | up to 60 min in the launcher (next `SyncCoordinator` cycle, or at once on **Refresh**); up to 5 min in standalone WARP CORE |
 | Backend writes to `staging/<install_id>/…` | seconds |
 | `merge_staging.yml` promotes the new sha to `data/` | up to 2 h (next merge cycle) |
 | `train_central_model.yml` includes it in next training run | up to 1 h after promotion |

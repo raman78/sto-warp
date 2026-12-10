@@ -145,8 +145,10 @@ the softmax classifier, and is gated behind a CLI flag.
 
 ### When it happens
 
-WARP CORE runs a background sync timer every 10 minutes. On each tick it
-checks for unsynced confirmed crops and POSTs them in batches to the HF
+Uploads run as the first step of the launcher's `SyncCoordinator` cycle — at
+launch, every 60 minutes (`PERIOD_MIN`) and on **Refresh** — or, in
+standalone WARP CORE, on its own timer 20 s after opening and then every 5
+minutes (see `SYNC_ARCHITECTURE.md` §4). Each run checks for unsynced confirmed crops and POSTs them in batches to the HF
 Spaces backend (`sets-sto-warp-backend.hf.space`), which holds the HF
 write token as a server-side secret. Since v1.0.5 the client holds no HF
 credentials.

@@ -13,9 +13,10 @@ WARP CORE lets you review, correct, and confirm what WARP found — and feed tho
    - [Preparing recognition at start](#preparing-recognition-at-start)
 3. [Using WARP — recognise a build](#3-using-warp--recognise-a-build)
    - [Force build type vs AUTO mode](#force-build-type-vs-auto-mode)
+   - [Step by step](#step-by-step)
    - [Run recognition](#run-recognition)
-   - [Results tab](#results-tab)
-   - [Preview tab — bbox overlay](#preview-tab--bbox-overlay)
+   - [The Results view](#the-results-view)
+   - [Canvas — what WARP saw](#canvas--what-warp-saw)
    - [Export to SETS JSON](#export-to-sets-json)
 4. [WARP CORE — interface overview](#4-warp-core--interface-overview)
 5. [Reviewing and correcting recognition](#5-reviewing-and-correcting-recognition)
@@ -44,8 +45,9 @@ Open your ship/character loadout in-game and take full-screen screenshots of:
 | Space Traits | Personal space traits, starship traits, reputation traits |
 | Ground Traits | Personal ground traits, reputation traits |
 | Bridge Officers | Boff seats and abilities (space or ground) |
-| Specializations | Primary and secondary specialization trees |
-| Skills | Captain skill tree, space or ground. WARP reads which skills are trained and adds them to the SETS export. The whole tree has to be on screen. |
+| Skills | Captain skill tree, space or ground. WARP reads which skills are trained and adds them to the SETS export. The whole tree has to be on screen. WARP does not yet tell a skill tree from other screens by itself, so you set its type by hand — see [Step by step](#step-by-step), step 4. |
+
+Specialization screens are not read: WARP exports nothing from them, so there is no need to capture them.
 
 > **Screenshot tip:** Use the default STO screenshot key (default: **Print Screen**) to save full-resolution screenshots. Cropped or resized images may reduce recognition accuracy.
 
@@ -254,9 +256,10 @@ The **WARP — Recognition** tab has a single toolbar:
 | Control | What it does |
 |---------|--------------|
 | **Open Screenshot…** | Single-file picker (split-pane dark dialog). The file is staged into a temporary directory so the folder pipeline picks it up unchanged. |
-| **Open Folder…** | Folder picker for multi-image builds. Every screenshot in the folder is processed in one run. |
+| **Open Folder…** | Folder picker for multi-image builds. Lists every screenshot in the folder and works out its screen type; recognition waits for the next button. |
+| **Auto-Detect Slots** | Runs recognition on every listed screenshot, as one build. Greyed out until recognition has finished preparing at start (see [Preparing recognition at start](#preparing-recognition-at-start)) and while screen types are being worked out. |
 | **Force build type** (checkbox + combo) | See below. |
-| **Export to SETS JSON…** | Enabled after a successful run. Writes a SETS v3.0.0-compatible build file. |
+| **Export to SETS JSON…** | Below the file list, on the left. Enabled after a successful run. Writes a SETS v3.0.0-compatible build file. |
 
 Both pickers remember the last directory you used and reopen there on the
 next click.
@@ -291,10 +294,57 @@ compete on a blended score:
 This prevents a confident `__empty__` from a mis-classified frame from
 overwriting a real item from the correctly classified one.
 
+### Step by step
+
+The idea behind WARP is that one folder holds one build. You put the
+screenshots of a single ship (and, if you like, its captain's ground
+loadout and skill trees) in a folder, WARP reads every picture, works out
+which kind of screen each one is, and combines what it finds into a single
+build that you can export for SETS.
+
+1. **Open the screenshots.** Click **Open Folder…** and pick the folder, or
+   **Open Screenshot…** for a single picture. The files appear in the list
+   on the left, and WARP works out which kind of screen each one is — the
+   status line shows `Classifying [1/3] …` while it does. Nothing is
+   recognised yet; the line above the panes says so.
+2. **Run recognition.** Click **Auto-Detect Slots** on the toolbar and wait
+   for the progress bar at the bottom to finish. A screenshot takes from a
+   few seconds to about half a minute.
+3. **Read the result.** The window now shows three panes: the files on the
+   left, the selected screenshot in the middle with a box over every slot
+   WARP found, and the items it recognised on the right, grouped by slot.
+   Above them, the ship WARP identified and how many items it recognised.
+
+   ![WARP after recognising a space equipment screenshot](images/guide/space-equipment-warp.png)
+
+   Check that the ship name and tier are right first — they decide how many
+   slots the build has, so a wrong ship means wrong rows below it.
+4. **Check the screen type of each file.** It is shown next to the file
+   name and in the **Screen type** box above the picture. If it is wrong,
+   pick the right one in that box and click **Rerun Recognition** under the
+   file list. Use that button rather than **Auto-Detect Slots**: Rerun runs
+   with the types you set, while Auto-Detect Slots works the types out again
+   by itself. Skill trees always need this for now: WARP
+   does not yet recognise them by itself and shows them as some other type
+   with nothing found. Set *SPACE_SKILLS* or *GROUND_SKILLS*, rerun, and
+   every skill gets a box — green for trained, red for not trained.
+
+   ![A space skill tree after its type was set by hand](images/guide/space-skills-warp.png)
+
+5. **Fix what is wrong, if anything.** WARP itself does not edit items. For
+   one screenshot, right-click a row and choose **Open in WARP CORE**
+   ([section 5](#5-reviewing-and-correcting-recognition)); to fix a few
+   items across the whole batch before exporting, choose **Open in WARP
+   Fast Correction Mode** ([section 6½](#65-fast-correction-mode)).
+6. **Export.** Click **Export to SETS JSON…** under the file list and save
+   the file. Load it in SETS with *File → Load Build*.
+
 ### Run recognition
 
-Click **Open Screenshot…** or **Open Folder…**. WARP processes each
-screenshot through this pipeline:
+Opening screenshots only lists them and works out their screen types.
+Recognition runs when you click **Auto-Detect Slots** (or **Rerun
+Recognition** after changing a type). WARP processes each screenshot through
+this pipeline:
 
 ```
    [screenshot.png]
@@ -338,7 +388,7 @@ screenshot through this pipeline:
         │
         ▼
   ┌─────────────────────┐
-  │ 6. Render to GUI    │  RecognisedItem stream → Results tree + Preview tab
+  │ 6. Render to GUI    │  RecognisedItem stream → Results view
   │                     │  + ship banner. SETS write happens only on demand
   │                     │  via Export to SETS JSON…
   └─────────────────────┘
@@ -353,9 +403,12 @@ Recognition typically takes 5–30 seconds per screenshot, depending on the
 number of screens, image resolution, and whether your hardware is CPU- or
 GPU-accelerated.
 
-### Results tab
+### The Results view
 
-After a run finishes, the **Results** tab shows a tree grouped by slot:
+After a run finishes, the **Results** tab shows everything in one view, in
+three panes: the list of files from the run on the left, the selected
+screenshot in the middle (see [Canvas — what WARP saw](#canvas--what-warp-saw)),
+and on the right a tree of the recognised items grouped by slot:
 
 ```
 Slot              Idx   Item                           Conf   Source
@@ -435,14 +488,13 @@ Right-clicking any row in the Results tree (slot row or individual item) opens a
 
 The clicked filename is shown as a disabled header at the top of the menu, so it is always clear which file the action will affect — useful when the same slot has children from several different screenshots.
 
-> **Tip:** The two external-link actions also appear when you right-click a bounding box on the Preview canvas, so you can look up any item straight from the visual overlay.
+> **Tip:** The two external-link actions also appear when you right-click a bounding box on the canvas, so you can look up any item straight from the visual overlay.
 
-### Preview tab — bbox overlay
+### Canvas — what WARP saw
 
-The **Preview** tab visualises *what WARP saw*. The left pane lists every
-source file from the latest run; the right pane paints the selected
-screenshot fitted to the viewport with bounding boxes drawn over each
-detected slot. Each box is stamped with the slot name and confidence.
+The middle pane of the Results view shows *what WARP saw*: the screenshot
+selected in the file list, with a box drawn over each detected slot. Each
+box is stamped with the slot name and confidence.
 
 Box colour is keyed to slot family — deterministic so the same slot always
 gets the same hue across screenshots in a batch:
@@ -460,7 +512,7 @@ gets the same hue across screenshots in a batch:
 
 Hovering over a bounding box shows a tooltip with the reference icon, item name, slot and confidence — the same tooltip described in [Hover tooltip with reference icon](#hover-tooltip-with-reference-icon) above. Right-clicking a box opens the item-link menu (vger / STO Wiki).
 
-Use Preview to spot mis-aligned bboxes (wrong row, off-by-one column) at a
+Use the canvas to spot mis-aligned bboxes (wrong row, off-by-one column) at a
 glance, then jump into WARP CORE to correct them.
 
 #### Per-file screen-type override + Rerun Recognition
@@ -743,7 +795,7 @@ Displays the current screenshot with coloured bounding boxes drawn over each det
 |------------|-------|---------|
 | Red          | `pending`         | Detected but not yet reviewed — needs your attention |
 | Green        | `confirmed (user)`| Accepted by you (Enter / autocomplete pick / Accept button) |
-| Yellow/gold  | `confirmed (auto)`| Auto-accepted by the program because confidence ≥ Auto threshold (default 0.75). Persists across restarts so you can tell at a glance what *you* confirmed vs what the program did. Editing the name re-flags it as user-confirmed (green). |
+| Light blue   | `confirmed (auto)`| Auto-accepted by the program because confidence ≥ Auto threshold (default 0.75). Persists across restarts so you can tell at a glance what *you* confirmed vs what the program did. Editing the name re-flags it as user-confirmed (green). |
 | Orange       | `community conflict` | You previously confirmed this slot as one item, but the current community model now proposes a different name. The bbox waits for you to re-verify instead of being silently overwritten. See [Community conflicts](#community-conflicts) in section 6. |
 | Cyan         | `text slot`       | Ship Type / Ship Tier — read from the text at the top of the screenshot, not by matching icons. These do carry a confidence, and it depends on where the value came from — see [Where the ship tier comes from](#where-the-ship-tier-comes-from) below |
 | Grey (empty name) | `pending, no match` | The grid found this slot but the icon matcher had low confidence (< 0.35) or the match name had the wrong type for the slot. The bbox is kept so you can correct it manually — type the right name and Accept. |
@@ -755,7 +807,7 @@ Diagram:
    ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
    │░░░░░░░░░░░░░░│   │██████████████│   │▓▓▓▓▓▓▓▓▓▓▓▓▓▓│
    │░░ pending  ░░│   │██  user OK ██│   │▓▓ auto OK  ▓▓│
-   │░░░ (red)  ░░░│   │██ (green)  ██│   │▓▓ (yellow) ▓▓│
+   │░░░ (red)  ░░░│   │██ (green)  ██│   │▓ (light blue)│
    └──────────────┘   └──────────────┘   └──────────────┘
 
    ┌──────────────┐   ┌──────────────┐   ┌──────────────┐
@@ -1021,7 +1073,14 @@ At the bottom:
 
 ### Step-by-step user journey
 
-The intended WARP CORE workflow, end to end:
+The intended WARP CORE workflow, end to end. This is what WARP CORE looks
+like with a screenshot opened from WARP (**Open in WARP CORE**): the files on
+the left, the picture with a box over every slot in the middle, and the
+review list on the right. Here every item was above the Auto threshold, so
+all of them are auto-confirmed — light blue boxes, *Auto* in the Status
+column — and the selected one is drawn in dashed yellow.
+
+![WARP CORE with a space equipment screenshot opened from WARP](images/guide/space-equipment-core.png)
 
 ```
    START: open WARP CORE → pick a folder of screenshots
@@ -1047,7 +1106,7 @@ The intended WARP CORE workflow, end to end:
    │    Items appear in the right panel's review     │
    │    list, sorted by confidence (lowest first).   │
    │    Items above the Auto-accept threshold are    │
-   │    auto-confirmed (yellow) immediately.         │
+   │    auto-confirmed (light blue) immediately.     │
    └─────────────────────────────────────────────────┘
         │
         ▼
@@ -1081,8 +1140,8 @@ The intended WARP CORE workflow, end to end:
    Repeat B–D for the next screenshot in the folder.
         │
         ▼
-   END: confirmed crops upload automatically to HF
-        every 10 min in the background.
+   END: confirmed crops upload automatically in the
+        background (at start, then every 60 min).
 ```
 
 ### Typical micro-loop (per item)
@@ -1378,6 +1437,13 @@ The launcher:
 4. Pre-populates the corrections panel with whatever WARP already
    recognised, so only the wrong rows need attention.
 
+![WARP CORE in Fast Correction Mode, with the batch from WARP](images/guide/space-equipment-fast.png)
+
+The orange band under the toolbar says which mode you are in and holds
+**Exit Fast Correction**; the tab is renamed *WARP CORE — Fast Correction*.
+Every row WARP recognised arrives with the status *Match*, waiting for you
+to confirm or correct it.
+
 If a Fast Correction session is already open and a new batch is
 sent over, a confirmation dialog asks whether to replace the
 running batch — accepting starts the new batch fresh, declining
@@ -1434,7 +1500,7 @@ get reflects the corrections.
 
 | Destination | Behaviour in Fast Correction Mode |
 |---|---|
-| The WARP Results / Preview tabs | Updated when you click **Send to WARP** (and only then). |
+| The WARP Results view | Updated when you click **Send to WARP** (and only then). |
 | The exported SETS JSON | Reflects the corrections from this session. |
 | `annotations.json` for the staged batch (in `~/.cache/warp/fast_correction/<hash>/`) | Updated as you accept corrections, just like a normal session. |
 | `annotations.json` for the **original** screenshots (in `~/.local/share/warp/training_data/`) | **Untouched.** Fast Correction never writes to the long-term training set under the original filename. |
@@ -1500,9 +1566,11 @@ Everything in this section happens in **WARP CORE only**. Running a recognition 
 uploads nothing.
 
 Every time you confirm an item annotation in WARP CORE, the icon crop is queued for upload to
-the community dataset. The upload happens automatically in the background **every 10 minutes**
-(first run 15 s after app start). No account or token is needed — uploads go through the WARP
-backend.
+the community dataset. The upload happens automatically in the background: in the launcher
+(`sto-warp`) as the first step of the refresh it runs **at start and then every 60 minutes**,
+or at once when you click **Refresh**; in WARP CORE started on its own (`sto-warp warp-core`)
+20 seconds after it opens and then **every 5 minutes**. No account or token is needed —
+uploads go through the WARP backend.
 
 **What is sent:**
 
@@ -1525,7 +1593,7 @@ Screenshots marked **Unknown** are never sent. Marking one *Discard* does **not*
 | Situation | What to do |
 |---|---|
 | Before opening it in WARP CORE | Keep it out of the folder. Nothing is copied or sent for a file the trainer never sees |
-| Already opened, not uploaded yet | Untick its checkbox in the file list — that deletes the training copy from the computer. Uploads run every 10 minutes, so this only helps if done before the next one |
+| Already opened, not uploaded yet | Untick its checkbox in the file list — that deletes the training copy from the computer. Uploads run at the next refresh (see above), so this only helps if done before it |
 | Already uploaded | It cannot be recalled from the program — open an issue on the project's GitHub page |
 
 Changing a screenshot's type does not undo an earlier copy: the picture was already filed under
@@ -1633,7 +1701,8 @@ after positioning. Ship names are treated as personal data.
 |--------|---------|
 | Red | Pending — awaiting your review |
 | Green | User-confirmed (Enter / autocomplete pick / Accept) |
-| Yellow / gold | Auto-confirmed by program (conf ≥ Auto threshold). Persists across restarts. |
+| Light blue | Auto-confirmed by program (conf ≥ Auto threshold). Persists across restarts. |
+| Yellow, dashed | The selected item — whatever its state, so you can find it on the picture |
 | Orange | Community conflict — community model disagrees with your earlier confirmation. Re-verify and Accept. |
 | Cyan | Text slot (Ship Type / Tier) — OCR, no icon matching |
 | Grey (empty name) | Detected bbox without a usable match — type the name and Accept |

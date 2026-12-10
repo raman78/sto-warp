@@ -35,8 +35,10 @@ WARP CORE confirm
            (slot|name) to skip no-op rewrites
   ▼
 SyncManager.check_and_upload()         (registered in warp_button.py)
-  • interval:        every 10 min
-  • startup delay:   15 s after app launch
+  • interval:        launcher: at launch, then every 60 min (SyncCoordinator,
+                     PERIOD_MIN) and on Refresh; standalone WARP CORE: every
+                     5 min, first 20 s after opening (corrected 2026-12-10;
+                     this audit said 10 min / 15 s, which no code uses)
   • daily item cap:  1000 new files per install_id (corrections are free)
   • daily request budget: 480 POSTs, shared with WARPSyncClient — this is
     the one that matches what the backend enforces (see below)

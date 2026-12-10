@@ -1,0 +1,48 @@
+{
+  "_comment": "Example screenshots for docs/CAPTURE_GUIDE.md. Keyed by file name in the examples folder (the folder itself is the maintainer's, not in the repo). 'blur' boxes are [x, y, w, h] in the original image's pixels and cover every name a picture shows: captain, ship, registry, bridge officers. 'shot' is the stem of the two pictures written to docs/images/capture/. Optional 'stype': the screen type the reader must set by hand because WARP does not detect it.",
+  "space_eq.png": {
+    "shot": "space-equipment",
+    "blur": [
+      [34, 4, 330, 28],
+      [34, 64, 110, 30]
+    ],
+    "core": true,
+    "fast": true
+  },
+  "space_traits.png": {
+    "shot": "space-traits",
+    "blur": [
+      [0, 312, 251, 26]
+    ]
+  },
+  "ground_eq.png": {
+    "shot": "ground-equipment",
+    "blur": [
+      [16, 4, 180, 34]
+    ]
+  },
+  "ground_traits.png": {
+    "shot": "ground-traits",
+    "blur": []
+  },
+  "space_boff.png": {
+    "shot": "space-boffs",
+    "blur": [
+      [44, 58, 100, 26],
+      [219, 58, 100, 26],
+      [44, 145, 100, 26],
+      [219, 145, 100, 26],
+      [44, 232, 100, 26]
+    ]
+  },
+  "space_skills.png": {
+    "shot": "space-skills",
+    "blur": [],
+    "stype": "SPACE_SKILLS"
+  },
+  "ground_skills.png": {
+    "shot": "ground-skills",
+    "blur": [],
+    "stype": "GROUND_SKILLS"
+  }
+}

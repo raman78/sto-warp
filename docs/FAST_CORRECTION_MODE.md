@@ -290,5 +290,5 @@ confirmed annotation.
 ## 7. What deliberately is **not** here
 
 - **No retention period configuration.** 14 days is the only value, deliberately. Surfacing it as a setting tempts users to set "never delete", and abandoned staging dirs accumulate fast on iterative correction sessions.
-- **No "save FC corrections to permanent training data" button.** If a user wants the corrections to persist, the right path is the normal *Open in WARP CORE* right-click — see [`WARP_GUIDE.md` §3 Results tab](WARP_GUIDE.md#results-tab). Adding a "promote" button would duplicate that path and blur the FC promise of isolation.
+- **No "save FC corrections to permanent training data" button.** If a user wants the corrections to persist, the right path is the normal *Open in WARP CORE* right-click — see [`WARP_GUIDE.md` §3 The Results view](WARP_GUIDE.md#the-results-view). Adding a "promote" button would duplicate that path and blur the FC promise of isolation.
 - **No staging hash in any UI string.** `fast_session.display_name()` strips the `fc_<hash>__` prefix before any path reaches the file list, dialog, or status bar. The hash is an internal addressing scheme; surfacing it would force the user to reason about it. Log lines are the only place it appears.
